@@ -1,0 +1,1 @@
+{"experiment_id":"REPO_INIT_001","date":"2026-08-25","mode":"ENGINEERING","question_ids":["RQ26"],"status":"COMPLETE","headline_finding":"Clean open-discovery repository initialized; no model calls or scientific experiment executed.","compute":{"gpu_seconds":0},"commit":"b8f31f37ed46cbd4c767e9077a9898f62638bfab"}
