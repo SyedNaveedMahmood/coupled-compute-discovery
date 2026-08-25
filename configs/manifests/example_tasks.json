@@ -1,0 +1,8 @@
+{
+  "manifest_id": "example_tasks_v1",
+  "tasks": [
+    {"task_id": "synthetic/001", "family_id": "synthetic/001"},
+    {"task_id": "synthetic/002", "family_id": "synthetic/002"},
+    {"task_id": "synthetic/003", "family_id": "synthetic/003"}
+  ]
+}
