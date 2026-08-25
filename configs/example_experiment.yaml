@@ -1,37 +1,94 @@
-experiment_id: ENG_EXAMPLE_001
+schema_version: 1
+experiment_id: ENG_PLATFORM_001
 mode: ENGINEERING
 question_ids:
   - RQ26
-description: Example non-scientific configuration proving the experiment registry.
+description: >-
+  Three-task mock-backed engineering validation of immutable specs, separate
+  record families, candidate-bank reuse, objective grading, blinded
+  verification, selection, task-level analysis, resume, and compute accounting.
 resources:
   generator:
-    model_id: mock-generator
-    revision: local-fixture
+    kind: fixture
+    resource_id: arithmetic-mock-generator
+    revision: sha256:1111111111111111111111111111111111111111111111111111111111111111
   verifier:
-    model_id: mock-verifier
-    revision: local-fixture
+    kind: fixture
+    resource_id: hash-mock-verifier
+    revision: sha256:2222222222222222222222222222222222222222222222222222222222222222
   dataset:
-    dataset_id: synthetic-objective-fixtures
-    revision: local-fixture
-task_manifest: configs/manifests/example_tasks.json
+    kind: fixture
+    resource_id: synthetic-objective-fixtures
+    revision: sha256:1111111111111111111111111111111111111111111111111111111111111111
+  grader:
+    kind: software
+    resource_id: objective-math-grader-v3-adapter
+    revision: sha256:3333333333333333333333333333333333333333333333333333333333333333
+task_manifest:
+  path: configs/manifests/example_tasks.json
+  sha256: 226d50214c673f0e54412bb36b62cc5bccb169e12ebc207e9d8f319216540e76
+task_selection_rule: All three hand-written arithmetic fixtures; engineering only.
+conditions:
+  - condition_id: MOCK_POINTWISE_ARGMAX
+    factors:
+      generation_program: direct
+      verifier_protocol: mock_pointwise_hash_v1
+      selector: argmax_v1
 generation_programs:
-  - direct
+  - program_id: direct
+    template_id: engineering_direct_v1
+    prompt_path: prompts/engineering/direct_v1.txt
+    forks_per_task: 2
+    max_new_tokens: 64
 verifier_protocols:
-  - mock_pointwise
+  - protocol_id: mock_pointwise_hash_v1
+    resource: verifier
+    prompt_path: prompts/engineering/mock_pointwise_v1.txt
+    score_orientation: higher means the mock considers the candidate more likely correct
 selectors:
-  - random
-  - scalar_argmax
-grader: synthetic_objective_v1
+  - argmax_v1
+grader:
+  grader_id: objective_math
+  version: math_grader_v3
+  normalization_version: math_normalization_v3
+prompt_files:
+  - path: prompts/engineering/direct_v1.txt
+    sha256: 79129f46d785fcd5e2ed5affaeee53b61c3e6b1b026d48b3e2c445533359776a
+  - path: prompts/engineering/mock_pointwise_v1.txt
+    sha256: 4613f41be32d58b031d818909bd4e2d7f3aba90227644c7af509ac64314cc7ba
 seeds:
   base: 20260825
+  namespaces:
+    - generation
+    - verification
+    - selection
+    - bootstrap
 budgets:
+  max_tasks: 3
+  max_model_calls: 12
   max_gpu_seconds: 0
 expected_counts:
   tasks: 3
-  candidates: 6
-  verification_records: 6
+  generations: 6
+  utilities: 6
+  verifications: 6
+  selections: 3
+  analyses: 4
+outcomes_and_diagnostics:
+  - exact record coverage and resume behavior
+  - grader failure-state separation
+  - task-level selection-minus-random summary
+  - actual token, call, wall-time, GPU-time, and peak-VRAM accounting
 validity_checks:
-  - exact_raw_coverage
+  - strict_schema
   - immutable_identity
+  - exact_raw_coverage
+  - verifier_independent_bank
   - no_gold_leakage
   - task_level_aggregation
+  - budget_compliance
+record_regardless:
+  - all generated raw outputs including parse failures
+  - every objective grade and verifier failure state
+  - all selection decisions
+  - all compute fields even when zero or unavailable

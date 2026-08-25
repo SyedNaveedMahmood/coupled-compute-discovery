@@ -1,0 +1,24 @@
+{
+  "manifest_id": "engineering_gpu_arithmetic_v1",
+  "dataset_id": "synthetic-objective-fixtures",
+  "dataset_revision": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "selection_rule": "First two hand-written arithmetic fixtures; GPU engineering only.",
+  "tasks": [
+    {
+      "task_id": "synthetic/arithmetic/001",
+      "task_family": "synthetic/addition/distinct_001",
+      "problem": "Compute 1 + 1.",
+      "gold_answer": "2",
+      "reference_solution": "Adding one and one gives two.",
+      "metadata": {"domain": "synthetic_arithmetic", "difficulty": "fixture"}
+    },
+    {
+      "task_id": "synthetic/arithmetic/002",
+      "task_family": "synthetic/addition/distinct_002",
+      "problem": "Compute 2 + 3.",
+      "gold_answer": "5",
+      "reference_solution": "Adding two and three gives five.",
+      "metadata": {"domain": "synthetic_arithmetic", "difficulty": "fixture"}
+    }
+  ]
+}

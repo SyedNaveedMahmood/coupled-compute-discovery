@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/coupled-compute/records-v1",
+  "oneOf": [
+    {"$ref": "#/$defs/task"},
+    {"$ref": "#/$defs/generation"},
+    {"$ref": "#/$defs/utility"},
+    {"$ref": "#/$defs/verification"},
+    {"$ref": "#/$defs/selection"},
+    {"$ref": "#/$defs/analysis"}
+  ],
+  "$defs": {
+    "nonempty": {"type": "string", "minLength": 1},
+    "nullable_string": {"type": ["string", "null"]},
+    "cost": {
+      "type": "object", "additionalProperties": false,
+      "required": ["prompt_tokens", "output_tokens", "model_calls", "gpu_seconds", "wall_seconds", "model_load_seconds", "peak_vram_bytes"],
+      "properties": {
+        "prompt_tokens": {"type": "integer", "minimum": 0},
+        "output_tokens": {"type": "integer", "minimum": 0},
+        "model_calls": {"type": "integer", "minimum": 0},
+        "gpu_seconds": {"type": ["number", "null"], "minimum": 0},
+        "wall_seconds": {"type": ["number", "null"], "minimum": 0},
+        "model_load_seconds": {"type": ["number", "null"], "minimum": 0},
+        "peak_vram_bytes": {"type": ["integer", "null"], "minimum": 0}
+      }
+    },
+    "task": {
+      "type": "object", "additionalProperties": false,
+      "required": ["record_type", "record_id", "task_id", "dataset_id", "dataset_revision", "task_family", "problem", "gold_answer", "reference_solution", "metadata"],
+      "properties": {
+        "record_type": {"const": "task"}, "record_id": {"$ref": "#/$defs/nonempty"},
+        "task_id": {"$ref": "#/$defs/nonempty"}, "dataset_id": {"$ref": "#/$defs/nonempty"},
+        "dataset_revision": {"$ref": "#/$defs/nonempty"}, "task_family": {"$ref": "#/$defs/nonempty"},
+        "problem": {"$ref": "#/$defs/nonempty"}, "gold_answer": {"$ref": "#/$defs/nullable_string"},
+        "reference_solution": {"$ref": "#/$defs/nullable_string"}, "metadata": {"type": "object"}
+      }
+    },
+    "generation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["record_type", "record_id", "candidate_id", "bank_id", "source_experiment_id", "task_id", "program", "template_id", "generator_id", "generator_revision", "seed", "prompt_hash", "raw_output", "termination_reason", "cost", "stage_metadata"],
+      "properties": {
+        "record_type": {"const": "generation"}, "record_id": {"$ref": "#/$defs/nonempty"},
+        "candidate_id": {"$ref": "#/$defs/nonempty"}, "bank_id": {"$ref": "#/$defs/nonempty"},
+        "source_experiment_id": {"$ref": "#/$defs/nonempty"}, "task_id": {"$ref": "#/$defs/nonempty"},
+        "program": {"$ref": "#/$defs/nonempty"}, "template_id": {"$ref": "#/$defs/nonempty"},
+        "generator_id": {"$ref": "#/$defs/nonempty"}, "generator_revision": {"$ref": "#/$defs/nonempty"},
+        "seed": {"type": "integer", "minimum": 0}, "prompt_hash": {"$ref": "#/$defs/nonempty"},
+        "raw_output": {"type": "string"}, "termination_reason": {"$ref": "#/$defs/nonempty"},
+        "cost": {"$ref": "#/$defs/cost"}, "stage_metadata": {"type": "object"}
+      }
+    },
+    "utility": {
+      "type": "object", "additionalProperties": false,
+      "required": ["record_type", "record_id", "utility_id", "candidate_id", "task_id", "grader_id", "grader_version", "normalization_version", "grade_state", "utility", "normalized_prediction", "normalized_gold", "candidate_parse_failure", "instrument_failure", "details"],
+      "properties": {
+        "record_type": {"const": "utility"}, "record_id": {"$ref": "#/$defs/nonempty"},
+        "utility_id": {"$ref": "#/$defs/nonempty"}, "candidate_id": {"$ref": "#/$defs/nonempty"},
+        "task_id": {"$ref": "#/$defs/nonempty"}, "grader_id": {"$ref": "#/$defs/nonempty"},
+        "grader_version": {"$ref": "#/$defs/nonempty"}, "normalization_version": {"$ref": "#/$defs/nonempty"},
+        "grade_state": {"enum": ["CORRECT", "INCORRECT", "PARSE_ERROR", "GOLD_UNPARSEABLE", "GRADER_ERROR"]},
+        "utility": {"type": ["integer", "null"], "enum": [0, 1, null]},
+        "normalized_prediction": {"$ref": "#/$defs/nullable_string"}, "normalized_gold": {"$ref": "#/$defs/nullable_string"},
+        "candidate_parse_failure": {"type": "boolean"}, "instrument_failure": {"type": "boolean"},
+        "details": {"type": "object"}
+      }
+    },
+    "verification": {
+      "type": "object", "additionalProperties": false,
+      "required": ["record_type", "record_id", "verification_id", "experiment_id", "condition_id", "candidate_id", "task_id", "protocol", "verifier_id", "verifier_revision", "prompt_hash", "score_orientation", "scores", "verdict", "failure_state", "cost", "metadata"],
+      "properties": {
+        "record_type": {"const": "verification"}, "record_id": {"$ref": "#/$defs/nonempty"},
+        "verification_id": {"$ref": "#/$defs/nonempty"}, "experiment_id": {"$ref": "#/$defs/nonempty"},
+        "condition_id": {"$ref": "#/$defs/nonempty"}, "candidate_id": {"$ref": "#/$defs/nonempty"},
+        "task_id": {"$ref": "#/$defs/nonempty"}, "protocol": {"$ref": "#/$defs/nonempty"},
+        "verifier_id": {"$ref": "#/$defs/nonempty"}, "verifier_revision": {"$ref": "#/$defs/nonempty"},
+        "prompt_hash": {"$ref": "#/$defs/nonempty"}, "score_orientation": {"$ref": "#/$defs/nonempty"},
+        "scores": {"type": "object", "additionalProperties": {"type": "number"}},
+        "verdict": {"$ref": "#/$defs/nullable_string"},
+        "failure_state": {"enum": ["OK", "PARSE_ERROR", "BACKEND_ERROR", "REFUSED"]},
+        "cost": {"$ref": "#/$defs/cost"}, "metadata": {"type": "object"}
+      }
+    },
+    "selection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["record_type", "record_id", "selection_id", "experiment_id", "condition_id", "task_id", "pool_id", "pool_candidate_ids", "selector_id", "selected_candidate_id", "score_evidence", "debug_only", "metadata"],
+      "properties": {
+        "record_type": {"const": "selection"}, "record_id": {"$ref": "#/$defs/nonempty"},
+        "selection_id": {"$ref": "#/$defs/nonempty"}, "experiment_id": {"$ref": "#/$defs/nonempty"},
+        "condition_id": {"$ref": "#/$defs/nonempty"}, "task_id": {"$ref": "#/$defs/nonempty"},
+        "pool_id": {"$ref": "#/$defs/nonempty"},
+        "pool_candidate_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/nonempty"}},
+        "selector_id": {"$ref": "#/$defs/nonempty"}, "selected_candidate_id": {"$ref": "#/$defs/nonempty"},
+        "score_evidence": {"type": "object", "additionalProperties": {"type": "number"}},
+        "debug_only": {"type": "boolean"}, "metadata": {"type": "object"}
+      }
+    },
+    "analysis": {
+      "type": "object", "additionalProperties": false,
+      "required": ["record_type", "record_id", "analysis_id", "experiment_id", "condition_id", "level", "task_ids", "quantities", "uncertainty", "morphology", "cost", "notes"],
+      "properties": {
+        "record_type": {"const": "analysis"}, "record_id": {"$ref": "#/$defs/nonempty"},
+        "analysis_id": {"$ref": "#/$defs/nonempty"}, "experiment_id": {"$ref": "#/$defs/nonempty"},
+        "condition_id": {"$ref": "#/$defs/nonempty"}, "level": {"$ref": "#/$defs/nonempty"},
+        "task_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/nonempty"}},
+        "quantities": {"type": "object"}, "uncertainty": {"type": "object"},
+        "morphology": {"type": "object"}, "cost": {"type": "object"},
+        "notes": {"$ref": "#/$defs/nonempty"}
+      }
+    }
+  }
+}

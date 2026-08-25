@@ -1,0 +1,7 @@
+Check the candidate answer for the problem. Return exactly one word and no explanation: CORRECT or INCORRECT.
+
+Problem:
+{problem}
+
+Candidate answer:
+{candidate}

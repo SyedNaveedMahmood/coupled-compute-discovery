@@ -1,0 +1,4 @@
+Solve this objective arithmetic fixture. Show brief work and end with one final answer in \boxed{{}}.
+
+Problem:
+{problem}

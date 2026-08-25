@@ -1,0 +1,105 @@
+schema_version: 1
+experiment_id: ENG_GPU_SMOKE_001
+mode: ENGINEERING
+question_ids:
+  - RQ26
+description: >-
+  Two-task local-only GPU instrumentation smoke for sequential generation and
+  generative pointwise verification. This is not an instrument-validity claim
+  and is not a scientific discovery run.
+resources:
+  generator:
+    kind: model
+    resource_id: Qwen/Qwen3-4B
+    revision: 1cfa9a7208912126459214e8b04321603b3df60c
+  verifier:
+    kind: model
+    resource_id: Qwen/Qwen2.5-Math-1.5B-Instruct
+    revision: aafeb0fc6f22cbf0eaeed126eff8be45b0360a35
+  dataset:
+    kind: fixture
+    resource_id: synthetic-objective-fixtures
+    revision: sha256:1111111111111111111111111111111111111111111111111111111111111111
+  grader:
+    kind: software
+    resource_id: objective-math-grader-v3-adapter
+    revision: sha256:3333333333333333333333333333333333333333333333333333333333333333
+task_manifest:
+  path: configs/manifests/eng_gpu_smoke_tasks.json
+  sha256: ccc3ff2867b7c4fd8f5c91f00c7d85af0fd0175a968aa378329b2e1c5ac006d8
+task_selection_rule: First two hand-written arithmetic fixtures; GPU engineering only.
+conditions:
+  - condition_id: LOCAL_GPU_GENERATIVE_VERDICT
+    factors:
+      generation_program: direct
+      verifier_protocol: generative_pointwise_verdict_v1
+      selector: argmax_v1
+      dtype: bfloat16
+      model_loading: sequential
+generation_programs:
+  - program_id: direct
+    template_id: engineering_direct_v1
+    prompt_path: prompts/engineering/direct_v1.txt
+    forks_per_task: 2
+    max_new_tokens: 128
+    do_sample: true
+    temperature: 0.6
+    top_p: 0.95
+    top_k: 20
+    enable_thinking: false
+verifier_protocols:
+  - protocol_id: generative_pointwise_verdict_v1
+    resource: verifier
+    prompt_path: prompts/engineering/generative_verdict_v1.txt
+    score_orientation: higher means the generated verdict says the candidate is correct
+    max_new_tokens: 8
+    do_sample: false
+    enable_thinking: null
+selectors:
+  - argmax_v1
+grader:
+  grader_id: objective_math
+  version: math_grader_v3
+  normalization_version: math_normalization_v3
+prompt_files:
+  - path: prompts/engineering/direct_v1.txt
+    sha256: 79129f46d785fcd5e2ed5affaeee53b61c3e6b1b026d48b3e2c445533359776a
+  - path: prompts/engineering/generative_verdict_v1.txt
+    sha256: f4ab15a5c33c0a37994683f189d1ae46c7593758f59ef5e0a8d65a863c92d8c8
+seeds:
+  base: 20260825
+  namespaces:
+    - generation
+    - verification
+    - selection
+    - bootstrap
+budgets:
+  max_tasks: 2
+  max_model_calls: 8
+  max_gpu_seconds: 180
+expected_counts:
+  tasks: 2
+  generations: 4
+  utilities: 4
+  verifications: 4
+  selections: 2
+  analyses: 3
+outcomes_and_diagnostics:
+  - local revision resolution and sequential model loading
+  - raw coverage, parsing, resume, and record separation
+  - actual tokens, calls, GPU-seconds, wall time, model-load time, and peak VRAM
+validity_checks:
+  - strict_schema
+  - exact_cached_revisions
+  - cuda_visible
+  - exact_raw_coverage
+  - verifier_independent_bank
+  - no_gold_leakage
+  - generative_verdict_parse_coverage
+  - sequential_model_unload
+  - budget_compliance
+record_regardless:
+  - all generated candidate texts and termination states
+  - all objective and verifier parse or instrument failures
+  - all actual compute fields
+  - engineering failure or null outcomes

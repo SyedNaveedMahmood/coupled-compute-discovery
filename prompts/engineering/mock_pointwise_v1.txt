@@ -1,0 +1,7 @@
+Assess whether the candidate is likely correct for the problem. Return one internal engineering score.
+
+Problem:
+{problem}
+
+Candidate:
+{candidate}
